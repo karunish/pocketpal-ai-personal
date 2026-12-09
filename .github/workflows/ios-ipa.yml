@@ -39,7 +39,6 @@ jobs:
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build \
-            -arch arm64 \
             CODE_SIGNING_ALLOWED=NO \
             build
 
