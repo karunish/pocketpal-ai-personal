@@ -1,0 +1,57 @@
+
+name: build pocketpal ipa
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v4
+
+      - name: setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: install yarn
+        run: |
+          corepack enable
+          corepack prepare yarn@1.22.22 --activate
+
+      - name: install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: install ios dependencies
+        run: |
+          cd ios
+          pod install
+
+      - name: build iphone app
+        run: |
+          xcodebuild \
+            -workspace ios/PocketPal.xcworkspace \
+            -scheme PocketPal \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            -arch arm64 \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: package ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/PocketPal.app Payload/
+          zip -r PocketPal.ipa Payload
+
+      - name: upload ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: PocketPal-IPA
+          path: PocketPal.ipa
+          retention-days: 7
