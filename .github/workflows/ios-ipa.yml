@@ -25,6 +25,16 @@ jobs:
       - name: install dependencies
         run: yarn install --frozen-lockfile
 
+      - name: create Env.xcconfig
+        run: |
+          cat > ios/Config/Env.xcconfig << 'EOL'
+          // This file contains environment-specific build settings.
+
+          GOOGLE_WEB_CLIENT_ID = dummy-web-client-id.apps.googleusercontent.com
+          REVERSED_GOOGLE_IOS_CLIENT_ID = com.googleusercontent.apps.dummy-ios-client-id
+
+          EOL
+
       - name: install ios dependencies
         run: |
           cd ios
