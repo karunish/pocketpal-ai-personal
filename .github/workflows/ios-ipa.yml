@@ -80,6 +80,8 @@ jobs:
           pod install
 
       - name: build iphone app
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
         run: |
           xcodebuild \
             -workspace ios/PocketPal.xcworkspace \
